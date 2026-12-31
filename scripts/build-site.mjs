@@ -6,7 +6,8 @@
  * which should ever be reachable over HTTP. Copying an explicit list is the
  * same guarantee web/nginx.conf gave with its location allow-list.
  */
-import { mkdir, copyFile, rm } from 'node:fs/promises';
+import { mkdir, copyFile, rm, readdir } from 'node:fs/promises';
+import { join } from 'node:path';
 
 const FILES = [
   ['MathIT.html',          'dist/index.html'],
@@ -23,6 +24,15 @@ const FILES = [
   // It is NOT kept in sync automatically - see the comment near the top of
   // preview.html.
   ['preview.html',         'dist/preview.html'],
+  // PWA installability, for the Android (TWA), Microsoft Store (MSIX) and
+  // iOS (PWABuilder Xcode project) packages - see sw.js's own comment for
+  // why the worker stays network-first rather than caching aggressively.
+  ['manifest.json',        'dist/manifest.json'],
+  ['sw.js',                'dist/sw.js'],
+];
+
+const DIRS = [
+  ['icons', 'dist/icons'],
 ];
 
 await rm('dist', { recursive: true, force: true });
@@ -33,4 +43,21 @@ for (const [from, to] of FILES) {
   console.log(`  ${from} -> ${to}`);
 }
 
-console.log(`staged ${FILES.length} files into dist/`);
+async function copyDir(from, to) {
+  await mkdir(to, { recursive: true });
+  const entries = await readdir(from, { withFileTypes: true });
+  for (const entry of entries) {
+    const src = join(from, entry.name), dest = join(to, entry.name);
+    if (entry.isDirectory()) await copyDir(src, dest);
+    else await copyFile(src, dest);
+  }
+}
+let dirFileCount = 0;
+for (const [from, to] of DIRS) {
+  await copyDir(from, to);
+  const entries = await readdir(from, { recursive: true });
+  dirFileCount += entries.length;
+  console.log(`  ${from}/ -> ${to}/ (${entries.length} files)`);
+}
+
+console.log(`staged ${FILES.length} files and ${DIRS.length} director${DIRS.length === 1 ? 'y' : 'ies'} (${dirFileCount} files) into dist/`);
