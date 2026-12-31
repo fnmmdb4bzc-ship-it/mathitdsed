@@ -32,9 +32,17 @@ export function requireRole(auth, role) {
  */
 export async function loadStudent(auth) {
   const isAdmin = auth.roles.includes('admin');
+  // Self-signups used to land as 'pending' and wait for the practice admin
+  // to approve them one at a time - fine when every student was Debby's own
+  // in-person client, but the app-store release has no admin in the loop at
+  // all, so a new self-signed-up student is active immediately. Debby's own
+  // admin-created students (admin.mjs createStudent) are unaffected - they
+  // were already inserted as 'active' directly and never go through this
+  // first-sight path. `disableStudent` still exists for after-the-fact
+  // moderation, so this isn't a one-way door.
   const { rows } = await query(
     `INSERT INTO students (keycloak_id, username, email, display_name, is_admin, status)
-          VALUES ($1, $2, $3, $4, $5, CASE WHEN $5 THEN 'active' ELSE 'pending' END)
+          VALUES ($1, $2, $3, $4, $5, 'active')
      ON CONFLICT (keycloak_id) DO UPDATE
            SET username     = EXCLUDED.username,
                email        = EXCLUDED.email,
