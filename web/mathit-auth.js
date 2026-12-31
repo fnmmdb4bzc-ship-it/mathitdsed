@@ -278,8 +278,8 @@
   async function signUpForm() {
     const result = await modal({
       title: 'Create an account',
-      intro: 'You will get an email to confirm it is really you. Your teacher then approves '
-           + 'the account before you can start practising.',
+      intro: 'You will get an email to confirm it is really you, and then you can start '
+           + 'practising straight away.',
       fields: [
         { name: 'name', placeholder: 'Your name', autocomplete: 'name' },
         { name: 'identifier', type: 'email', placeholder: 'Email address', autocomplete: 'email' },
@@ -304,8 +304,8 @@
     // mail to wait for; otherwise the account exists but is not usable yet.
     if (result.signedIn) return window.location.assign(here());
     return notice('Check your email',
-                  'We have sent you a link to confirm your address. Open it, and then your '
-                  + 'teacher can approve your account.');
+                  'We have sent you a link to confirm your address. Open it, and you can start '
+                  + 'practising right away.');
   }
 
   async function recoverForm() {
