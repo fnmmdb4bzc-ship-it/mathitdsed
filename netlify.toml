@@ -45,6 +45,15 @@
   [headers.values]
     Cache-Control = "public, max-age=0, must-revalidate"
 
+# The service worker itself must never be served stale - browsers already
+# re-check it periodically on their own, but an explicit no-cache here means
+# a new sw.js (and therefore a new app shell) reaches installed copies of
+# the app as soon as possible rather than waiting out a long default max-age.
+[[headers]]
+  for = "/sw.js"
+  [headers.values]
+    Cache-Control = "public, max-age=0, must-revalidate"
+
 [[headers]]
   for = "/*"
   [headers.values]

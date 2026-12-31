@@ -13738,7 +13738,7 @@ function manipInitDialScale() {
       <p class="m-help">${tr('Click an object to place it on the scale and watch the needle swing. Click an object already on the scale to take it off. Unlike the digital scale, you have to read the dial yourself - and this little scale only goes up to 1000 g (1 kg), just like a real one.', 'Klik \'n voorwerp om dit op die skaal te plaas en kyk hoe die wyser swaai. Klik \'n voorwerp wat reeds op die skaal is om dit af te haal. Anders as die digitale skaal moet jy die wyser self aflees - en hierdie klein skaal gaan net tot 1000 g (1 kg), net soos \'n regte een.')}</p>
       <div class="m-row" id="mdial-palette"></div>
       <div class="m-dial-wrap">
-        <svg class="m-dial-svg" id="mdial-svg" width="300" height="230" viewBox="0 0 300 230"></svg>
+        <svg class="m-dial-svg" id="mdial-svg" width="300" height="260" viewBox="0 0 300 260"></svg>
         <div>
           <div class="m-scale-pan" id="mdial-pan"></div>
           <div class="m-dial-readout" id="mdial-readout"></div>
@@ -20498,15 +20498,15 @@ function arc_renderMenu() {
       </div>
     </div>
     <div class="grid">
-      ${arc_tile('bingo', '🔄', 'Measure Bingo', 'Change the call to match a cell on your card, then tap it.')}
-      ${arc_tile('courier', '📦', 'Courier Challenge', 'Load the truck as close to the limit as you can, without going over.')}
-      ${arc_tile('bakery', '🧁', 'Bakery Rush', 'Scale a recipe, then measure every ingredient on the scale or jug.')}
-      ${arc_tile('train', '🚆', 'Beat the Train', 'Plan a day out using a timetable, and work out each time along the way.')}
+      ${arc_tile('bingo', 'sand', '🔄', 'Measure Bingo', 'Change the call to match a cell on your card, then tap it.')}
+      ${arc_tile('courier', 'coral', '📦', 'Courier Challenge', 'Load the truck as close to the limit as you can, without going over.')}
+      ${arc_tile('bakery', 'ocean', '🧁', 'Bakery Rush', 'Scale a recipe, then measure every ingredient on the scale or jug.')}
+      ${arc_tile('train', 'aqua', '🚆', 'Beat the Train', 'Plan a day out using a timetable, and work out each time along the way.')}
     </div>
   `;
 }
-function arc_tile(key, icon, title, desc) {
-  return `<div class="tile" style="--tile-color: var(--ocean); --tile-bg: var(--ocean-light);" onclick="arc_start('${key}')">
+function arc_tile(key, color, icon, title, desc) {
+  return `<div class="tile" style="--tile-color: var(--${color}); --tile-bg: var(--${color}-light);" onclick="arc_start('${key}')">
     <div class="dot">${icon}</div><div><h3>${title}</h3><p>${desc}</p></div></div>`;
 }
 function arc_back() { return `<button class="backbtn" onclick="arc_toMenu()" style="margin-left:0">&#8592; Measure Arcade</button>`; }
@@ -20789,10 +20789,15 @@ function arc_renderTrain() {
   const stops = ['Home', ...s.legs.map(l => l[1])];
   const route = stops.map((x, k) => `<span class="arc-stop${k <= (g.done ? stops.length - 1 : g.leg) ? ' done' : ''}">${esc(x)}</span>`).join(' &rarr; ');
   let table = '';
-  if (!g.done && q.kind === 'pick') {
+  if (!g.done && g.step < 4) {
+    // Shown for every step of the current leg (not just the initial "pick a
+    // train" step) - later steps ask about trip duration and departure time
+    // and explicitly tell the player to check the timetable, so it has to
+    // stay on screen the whole way through the leg, matching the original
+    // Measure Arcade.
     const [a, b, j, deps] = s.legs[g.leg], vis = deps.filter(d => d >= g.now - 60 && d <= g.now + 180);
     table = `<div class="q-box" style="background:var(--surface-2)"><b>Trains from ${esc(a)} to ${esc(b)}</b>
-      <table class="arc-table">${vis.map(d => `<tr><td><button class="secondary small" onclick="arc_trainPick(${d})">${arc_hm(d)}</button></td><td>arrives ${arc_hm(d + j)}</td></tr>`).join('')}</table></div>`;
+      <table class="arc-table">${vis.map(d => `<tr><td><button class="secondary small" onclick="arc_trainPick(${d})" ${g.step !== 0 ? 'disabled' : ''}>${arc_hm(d)}</button></td><td>arrives ${arc_hm(d + j)}</td></tr>`).join('')}</table></div>`;
   }
   const input = q.kind === 'dur'
     ? `<div style="margin:10px 0"><input type="number" id="arc-dh" placeholder="h" style="width:60px"> h <input type="number" id="arc-dm" placeholder="min" style="width:70px"> min</div>`
